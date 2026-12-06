@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>htmlFileAgent — Open Local Files from the Browser</title>
+<meta name="description" content="htmlFileAgent: a single-EXE, zero-dependency local file opener. Let web pages open local files with their system default application — whitelist-secured, full character support, crash-proof.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📂</text></svg>">
+<style>
+  :root {
+    --bg: #0b1220; --bg2: #0f172a; --card: #131c2e; --card2: #182338;
+    --text: #e6edf7; --muted: #94a3b8; --accent: #3b82f6; --accent2: #22c55e;
+    --border: #24304a; --code-bg: #0a101c;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", "Microsoft YaHei", -apple-system, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.7;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* header */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(11, 18, 32, .88); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav { display: flex; align-items: center; gap: 28px; height: 62px; }
+  .logo { font-weight: 700; font-size: 18px; color: var(--text); }
+  .logo:hover { text-decoration: none; }
+  .nav nav { display: flex; gap: 22px; margin-left: auto; flex-wrap: wrap; }
+  .nav nav a { color: var(--muted); font-size: 14.5px; }
+  .nav nav a:hover { color: var(--text); text-decoration: none; }
+
+  /* hero */
+  .hero {
+    background: radial-gradient(1100px 480px at 75% -10%, rgba(59, 130, 246, .22), transparent 60%),
+                radial-gradient(800px 420px at 12% 15%, rgba(34, 197, 94, .10), transparent 60%),
+                var(--bg);
+    padding: 88px 0 72px; text-align: center;
+  }
+  .hero h1 { font-size: 46px; letter-spacing: .5px; margin-bottom: 14px; }
+  .hero .sub { font-size: 20px; color: var(--muted); max-width: 720px; margin: 0 auto 10px; }
+  .badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 22px 0 30px; }
+  .badge {
+    border: 1px solid var(--border); background: var(--card);
+    padding: 5px 14px; border-radius: 999px; font-size: 13px; color: var(--muted);
+  }
+  .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 13px 30px; border-radius: 10px; font-size: 16px;
+    font-weight: 600; transition: transform .15s, box-shadow .15s;
+  }
+  .btn:hover { text-decoration: none; transform: translateY(-2px); }
+  .btn-primary {
+    background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff;
+    box-shadow: 0 8px 26px rgba(37, 99, 235, .35);
+  }
+  .btn-ghost { border: 1px solid var(--border); color: var(--text); background: var(--card); }
+  .sha { margin-top: 16px; font-size: 12.5px; color: var(--muted); font-family: Consolas, monospace; }
+  .sha b { color: var(--accent2); font-weight: 600; }
+
+  /* sections */
+  section { padding: 72px 0; }
+  section.alt { background: var(--bg2); }
+  h2 { font-size: 30px; margin-bottom: 8px; }
+  .lead { color: var(--muted); margin-bottom: 36px; max-width: 760px; }
+
+  /* feature grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px 22px 20px;
+  }
+  .card .ic { font-size: 26px; margin-bottom: 10px; }
+  .card h3 { font-size: 17px; margin-bottom: 6px; }
+  .card p { color: var(--muted); font-size: 14.5px; }
+
+  /* steps */
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .step { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+  .step .n {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--accent);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; margin-bottom: 12px;
+  }
+  .step h3 { font-size: 16.5px; margin-bottom: 6px; }
+  .step p { color: var(--muted); font-size: 14.5px; }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 18px; overflow-x: auto; font-family: Consolas, monospace; font-size: 13.5px;
+    color: #7dd3fc; margin-top: 12px;
+  }
+
+  /* table */
+  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--border); font-size: 14.5px; }
+  th { background: var(--card2); color: var(--text); }
+  td { color: var(--muted); }
+  tr:last-child td { border-bottom: none; }
+
+  /* changelog */
+  details {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 20px; margin-bottom: 12px;
+  }
+  details[open] { border-color: var(--accent); }
+  summary { cursor: pointer; font-weight: 600; font-size: 16px; list-style: none; display: flex; gap: 12px; align-items: center; }
+  summary::-webkit-details-marker { display: none; }
+  summary .date { color: var(--muted); font-size: 13px; font-weight: 400; margin-left: auto; }
+  details .notes { margin-top: 12px; color: var(--muted); font-size: 14.5px; white-space: pre-wrap; }
+
+  /* mirror */
+  .mirror-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 26px;
+  }
+  .mirror-box code {
+    background: var(--code-bg); border-radius: 6px; padding: 2px 8px; font-size: 13px;
+    font-family: Consolas, monospace; color: #7dd3fc;
+  }
+
+  footer {
+    border-top: 1px solid var(--border); padding: 36px 0; color: var(--muted); font-size: 14px;
+    background: var(--bg2);
+  }
+  footer .cols { display: flex; gap: 60px; flex-wrap: wrap; }
+  footer h4 { color: var(--text); font-size: 14.5px; margin-bottom: 10px; }
+  footer a { display: block; color: var(--muted); margin-bottom: 7px; }
+  .copy { margin-top: 26px; font-size: 13px; color: #64748b; }
+  .copy a { display: inline; margin: 0; color: inherit; }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 32px; }
+    .hero .sub { font-size: 16.5px; }
+    .nav nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#">📂 htmlFileAgent</a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#how">How It Works</a>
+      <a href="#download">Download</a>
+      <a href="#quickstart">Quick Start</a>
+      <a href="#security">Security</a>
+      <a href="#integration">Integration</a>
+      <a href="#changelog">Changelog</a>
+      <a href="https://github.com/FatFatYoung/htmlFileAgent" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>htmlFileAgent</h1>
+    <p class="sub">Open local files from the browser — zero dependencies, single file, no installation.</p>
+    <p class="sub" style="font-size:15px">Double-click to deploy · Whitelist security · Full character support · Crash-proof</p>
+    <div class="badges">
+      <span class="badge">🪟 Windows x64</span>
+      <span class="badge">📦 Single EXE</span>
+      <span class="badge">🆓 Free</span>
+      <span class="badge">🔒 Local &amp; Private</span>
+      <span class="badge">Version <b>1.4.2.0</b></span>
+    </div>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://github.com/FatFatYoung/htmlFileAgent/releases/download/v1.4.2/htmlFileAgent.exe" target="_blank" rel="noopener">⬇ Download Latest</a>
+      <a class="btn btn-ghost" href="https://github.com/FatFatYoung/htmlFileAgent#readme" target="_blank" rel="noopener">📖 Documentation</a>
+      <a class="btn btn-ghost" href="https://github.com/FatFatYoung/htmlFileAgent" target="_blank" rel="noopener">⭐ GitHub</a>
+    </div>
+    <div class="sha">Latest release <b>v1.4.2</b> &nbsp;·&nbsp; htmlFileAgent.exe (110 MB)</div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Features</h2>
+    <p class="lead">Let any web page open local files with their system default application — Word, Excel, PDF readers, Photoshop — with one HTTP call.</p>
+    <div class="grid">
+      <div class="card"><div class="ic">🚀</div><h3>Zero Dependencies</h3><p>Built with Node.js/Bun and compiled into a single EXE — no runtime environment required on the client.</p></div>
+      <div class="card"><div class="ic">🔒</div><h3>Secure &amp; Controllable</h3><p>Whitelist/blacklist mechanism with executables blocked by default — prevents malicious invocation and remote code execution.</p></div>
+      <div class="card"><div class="ic">📁</div><h3>Full Character Support</h3><p>Tibetan, emoji, special symbols, super-long paths — complex filenames that break <code>rundll32</code> just work here.</p></div>
+      <div class="card"><div class="ic">🛡️</div><h3>Crash-Proof Armor</h3><p>Global exception catching (<code>uncaughtException</code>) — even if the underlying call fails, the service stays alive.</p></div>
+      <div class="card"><div class="ic">🌐</div><h3>HTTP + HTTPS</h3><p>Local service with built-in CORS support — callable directly from any browser page, intranet or offline.</p></div>
+      <div class="card"><div class="ic">⚡</div><h3>One-Click Deploy</h3><p>Double-click the EXE to auto-deploy: config, self-signed HTTPS certificate, and auto-start on boot.</p></div>
+      <div class="card"><div class="ic">🗑️</div><h3>One-Click Uninstall</h3><p>Run with <code>--uninstall</code> to completely remove the service, scheduled task, and certificates.</p></div>
+      <div class="card"><div class="ic">🔌</div><h3>One-Line Integration</h3><p><code>/open</code>, <code>/exists</code>, <code>/reveal</code>, <code>/open-folder</code> — a single <code>fetch</code> call from any web page. Works with intranet systems and offline document management.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="alt">
+  <div class="wrap">
+    <h2>How It Works</h2>
+    <p class="lead">The browser asks, the local agent opens. Primary engine <code>explorer.exe</code> uses native wide characters — Tibetan and special symbols survive intact. A <code>rundll32</code> fallback covers extreme environments.</p>
+    <pre>Browser page (HTML/JS)
+    │   HTTP / HTTPS  (localhost)
+    ▼
+htmlFileAgent.exe  ── whitelist check: caller host · root paths · extensions
+    │   primary engine:  explorer.exe   (native wide characters)
+    │   fallback engine: rundll32       (maximum compatibility)
+    ▼
+System default handler — Word · Excel · PDF reader · Photoshop …</pre>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <h2>Download</h2>
+    <p class="lead">Single file for Windows x64 — download and double-click to deploy. No installation wizard, no runtime.</p>
+    <table>
+      <tr><th>File</th><th>Version</th><th>Size</th><th></th></tr>
+      <tr>
+        <td>htmlFileAgent.exe</td>
+        <td>1.4.2.0</td>
+        <td>110.0 MB</td>
+        <td><a class="btn btn-primary" style="padding:8px 18px;font-size:14px" href="https://github.com/FatFatYoung/htmlFileAgent/releases/download/v1.4.2/htmlFileAgent.exe" target="_blank" rel="noopener">Download</a></td>
+      </tr>
+    </table>
+  </div>
+</section>
+
+<section id="quickstart" class="alt">
+  <div class="wrap">
+    <h2>Quick Start</h2>
+    <p class="lead">Three steps — no command line required.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Download &amp; Double-Click</h3><p>Run the downloaded EXE. It deploys itself: copies to <code>C:\htmlFileAgent\</code>, writes the config, issues a self-signed certificate, registers auto-start, and starts the local service.</p></div>
+      <div class="step"><div class="n">2</div><h3>Verify</h3><p>Open the address below in your browser — a JSON response with <code>"ok": true</code> means deployment succeeded:</p><pre>http://127.0.0.1:19000/ping</pre></div>
+      <div class="step"><div class="n">3</div><h3>Call from Your Page</h3><p>One <code>fetch</code> to <code>/open</code> and the file opens in its system application. Point <code>sources</code> in <code>config.json</code> at your directories. Run <code>--uninstall</code> to remove everything.</p></div>
+    </div>
+    <table style="margin-top:28px">
+      <tr><th>System Requirements</th><th>Details</th></tr>
+      <tr><td>Operating system</td><td>Windows 10 / 11 / Server (x64)</td></tr>
+      <tr><td>Dependencies</td><td>None — single EXE, no runtime required</td></tr>
+      <tr><td>Ports</td><td>HTTP 19000 / HTTPS 19443 by default (configurable)</td></tr>
+      <tr><td>Browser</td><td>Modern browsers — Chrome / Edge / Firefox</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="security">
+  <div class="wrap">
+    <h2>Security: Open Files, Nothing More</h2>
+    <p class="lead">The agent does exactly one thing — hand a file to the system default handler. Who may call, which directories, which file types: every line is drawn with code, not good intentions.</p>
+    <div class="grid">
+      <div class="card"><div class="ic">🪪</div><h3>Caller Identity</h3><p><code>allowedHosts</code> is enforced at the request entry: only listed browser origins may call, <code>null</code>/unknown origins get 403, empty list = localhost only. HTTP source download hosts are restricted too (no SSRF).</p></div>
+      <div class="card"><div class="ic">🎯</div><h3>Scope</h3><p><code>sources</code> and <code>roots</code> bound what callers can reach — wildcards, multiple roots, per-device environment variables. Whitelist mode recommended; extension whitelist available.</p></div>
+      <div class="card"><div class="ic">🚫</div><h3>No Code Execution</h3><p><code>blockExecutables</code> rejects <code>.exe .bat .cmd .ps1 .vbs .js .msi .dll .reg .lnk</code> and friends by default. Trailing-dot and NTFS ADS tricks are rejected at the path resolver entry.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="integration" class="alt">
+  <div class="wrap">
+    <h2>Integration</h2>
+    <p class="lead">Probe, open, reveal — three lines of JavaScript. No SDK, no build step.</p>
+    <pre>// Probe the local service
+const ping = await fetch('http://127.0.0.1:19000/ping').then(r => r.json());
+if (!ping.ok) {
+  alert('Local service not started — double-click htmlFileAgent.exe first.');
+}
+
+// Open a file (source + relative path)
+const result = await fetch(
+  'http://127.0.0.1:19000/open?source=default&path=' +
+  encodeURIComponent('docs\\report.pdf')
+).then(r => r.json());
+
+if (result.ok) {
+  console.log('Sent to system handler:', result.path);  // method: explorer | rundll32
+} else {
+  console.error('Failed to open:', result.error);
+}</pre>
+    <table style="margin-top:24px">
+      <tr><th>Endpoint</th><th>Purpose</th></tr>
+      <tr><td><code>GET /ping</code></td><td>Probe service status</td></tr>
+      <tr><td><code>GET /open?source=…&amp;path=…</code></td><td>Open a file with its system default handler (source + relative path, or absolute path)</td></tr>
+      <tr><td><code>GET /exists?source=…&amp;path=…</code></td><td>Check whether a file exists — without opening it</td></tr>
+      <tr><td><code>GET /reveal?source=…&amp;path=…</code></td><td>Open the containing folder and select the file</td></tr>
+      <tr><td><code>GET /open-folder?source=…&amp;path=…</code></td><td>Open the containing folder</td></tr>
+      <tr><td><code>GET /cache/clear</code></td><td>Clear downloaded cache files (HTTP-type sources)</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="changelog">
+  <div class="wrap">
+    <h2>Changelog</h2>
+    <p class="lead">Full history on <a href="https://github.com/FatFatYoung/htmlFileAgent/releases" target="_blank" rel="noopener">GitHub Releases</a>.</p>
+    <details open><summary>v1.4.2</summary><div class="notes">Fixed: allowedHosts is enforced as a caller whitelist at the request entry (matched by browser Origin host; null/unknown origins rejected). Empty list = only localhost may call.
+Fixed: --serve no longer crashes at startup due to a variable declaration order error.</div></details>
+    <details><summary>v1.4.1</summary><div class="notes">Fixed: File names with trailing dots/spaces or NTFS ADS suffix no longer bypass the executable-extension blacklist — such forms are rejected as invalid at the path resolver entry.</div></details>
+    <details><summary>v1.4.0</summary><div class="notes">Fixed: Wildcard root matching — roots: ["path\*"] now also matches the root directory itself.
+Improved: SERVICE_VER unified with exe file version for consistent version identification.</div></details>
+    <details><summary>v1.3.0</summary><div class="notes">New: /open-folder endpoint (open containing folder without selecting the file).
+Improved: /reveal command parameter handling (merged /select, and path into a single argument for UNC/Chinese path compatibility).</div></details>
+    <details><summary>v1.2.0</summary><div class="notes">New: Primary engine switched to explorer.exe — perfect support for Cyrillic, Tibetan, special symbols, and super-long paths.
+New: Global crash-proof mechanism (uncaughtException catch) to eliminate TypeError: Failed to fetch caused by underlying call failures.
+Improved: Async response concurrency lock; rundll32 fallback for high availability in extreme environments.</div></details>
+    <details><summary>v1.1.0</summary><div class="notes">New: Multi-source configuration with roots mechanism, automatic addressing across multiple servers.
+New: Dynamic hot-reloading of config.json — no restart needed.
+New: Independent /exists and /reveal endpoints.
+Improved: Removed default extension restrictions; executables blacklisted by default.</div></details>
+    <details><summary>v1.0.0</summary><div class="notes">Initial release: LAN file opener based on rundll32.</div></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h4>📂 htmlFileAgent</h4>
+        <p style="max-width:300px">Opens local files from the browser.<br>Runs locally — your data never leaves your machine.</p>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <a href="https://github.com/FatFatYoung/htmlFileAgent" target="_blank" rel="noopener">GitHub Repository</a>
+        <a href="https://github.com/FatFatYoung/htmlFileAgent/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/FatFatYoung/htmlFileAgent#readme" target="_blank" rel="noopener">Documentation</a>
+      </div>
+      <div>
+        <h4>Related Projects</h4>
+        <a href="https://fatfatyoung.github.io/html-FileNest" target="_blank" rel="noopener">html-FileNest</a>
+      </div>
+    </div>
+    <div class="copy"><a href="https://github.com/FatFatYoung" target="_blank" rel="noopener">©FatFatYoung</a> · Hosted on GitHub Pages</div>
+  </div>
+</footer>
+
+</body>
+</html>
