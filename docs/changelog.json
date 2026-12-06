@@ -1,0 +1,37 @@
+[
+  {
+    "version": "1.4.2",
+    "date": "2026-11-24",
+    "notes": "## Changes\n- Fixed: `allowedHosts` is now enforced as a caller whitelist at the request entry (matched by browser Origin host; `null`/unknown origins rejected). Empty list = only localhost may call. HTTP source download host restriction is unchanged.\n- Fixed: `--serve` no longer crashes at startup due to a variable declaration order error.\n\n**Full Changelog**: https://github.com/FatFatYoung/htmlFileAgent/compare/v1.4.1...v1.4.2"
+  },
+  {
+    "version": "1.4.1",
+    "date": "2026-11-21",
+    "notes": "## Changes\n- Security fix: file names with trailing dots/spaces or NTFS ADS suffix (e.g. `evil.exe.`, `evil.exe::$DATA`) no longer bypass the executable-extension blacklist; such forms are now rejected as invalid at the path resolver entry for all file operations (/open, /exists, /reveal, /open-folder)\n\n**Full Changelog**: https://github.com/FatFatYoung/htmlFileAgent/compare/v1.4.0...v1.4.1"
+  },
+  {
+    "version": "1.4.0",
+    "date": "2026-11-09",
+    "notes": ""
+  },
+  {
+    "version": "1.3.2",
+    "date": "2026-11-09",
+    "notes": ""
+  },
+  {
+    "version": "1.3.0",
+    "date": "2026-11-04",
+    "notes": ""
+  },
+  {
+    "version": "1.2.0",
+    "date": "2026-11-03",
+    "notes": ""
+  },
+  {
+    "version": "1.0.0",
+    "date": "2026-11-02",
+    "notes": ""
+  }
+]

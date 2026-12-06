@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "name": "htmlFileAgent",
+  "version": "1.4.2",
+  "pub_date": "2026-11-24",
+  "notes": "## Changes\n- Fixed: `allowedHosts` is now enforced as a caller whitelist at the request entry (matched by browser Origin host; `null`/unknown origins rejected). Empty list = only localhost may call. HTTP source download host restriction is unchanged.\n- Fixed: `--serve` no longer crashes at startup due to a variable declaration order error.\n\n**Full Changelog**: https://github.com/FatFatYoung/htmlFileAgent/compare/v1.4.1...v1.4.2",
+  "downloads": [
+    {
+      "os": "windows",
+      "arch": "x64",
+      "url": "https://github.com/FatFatYoung/htmlFileAgent/releases/download/v1.4.2/htmlFileAgent.exe",
+      "sha256": "cd8d191257118316450d5e08720b840d3215c3ba551f6f11ab3c1e4473cdf44f",
+      "size": 115296256
+    }
+  ]
+}
