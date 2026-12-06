@@ -167,14 +167,14 @@
       <span class="badge">📦 Single EXE</span>
       <span class="badge">🆓 Free</span>
       <span class="badge">🔒 Local &amp; Private</span>
-      <span class="badge">Version <b>1.4.2.0</b></span>
+      <span class="badge">Version <b id="v-text">…</b></span>
     </div>
     <div class="cta">
-      <a class="btn btn-primary" href="https://github.com/FatFatYoung/htmlFileAgent/releases/download/v1.4.2/htmlFileAgent.exe" target="_blank" rel="noopener">⬇ Download Latest</a>
+      <a class="btn btn-primary" id="dl-btn" href="https://github.com/FatFatYoung/htmlFileAgent/releases" target="_blank" rel="noopener">⬇ Download Latest</a>
       <a class="btn btn-ghost" href="https://github.com/FatFatYoung/htmlFileAgent#readme" target="_blank" rel="noopener">📖 Documentation</a>
       <a class="btn btn-ghost" href="https://github.com/FatFatYoung/htmlFileAgent" target="_blank" rel="noopener">⭐ GitHub</a>
     </div>
-    <div class="sha">Latest release <b>v1.4.2</b> &nbsp;·&nbsp; htmlFileAgent.exe (110 MB)</div>
+    <div class="sha" id="sha-line">Loading SHA-256 checksum…</div>
   </div>
 </div>
 
@@ -215,12 +215,13 @@ System default handler — Word · Excel · PDF reader · Photoshop …</pre>
     <h2>Download</h2>
     <p class="lead">Single file for Windows x64 — download and double-click to deploy. No installation wizard, no runtime.</p>
     <table>
-      <tr><th>File</th><th>Version</th><th>Size</th><th></th></tr>
+      <tr><th>File</th><th>Version</th><th>Size</th><th>SHA-256</th><th></th></tr>
       <tr>
         <td>htmlFileAgent.exe</td>
-        <td>1.4.2.0</td>
-        <td>110.0 MB</td>
-        <td><a class="btn btn-primary" style="padding:8px 18px;font-size:14px" href="https://github.com/FatFatYoung/htmlFileAgent/releases/download/v1.4.2/htmlFileAgent.exe" target="_blank" rel="noopener">Download</a></td>
+        <td id="v-table">…</td>
+        <td id="size-table">…</td>
+        <td id="sha-table" style="font-family:Consolas,monospace;font-size:12px">…</td>
+        <td><a class="btn btn-primary" style="padding:8px 18px;font-size:14px" id="dl-table-btn" href="https://github.com/FatFatYoung/htmlFileAgent/releases" target="_blank" rel="noopener">Download</a></td>
       </tr>
     </table>
   </div>
@@ -294,21 +295,7 @@ if (result.ok) {
   <div class="wrap">
     <h2>Changelog</h2>
     <p class="lead">Full history on <a href="https://github.com/FatFatYoung/htmlFileAgent/releases" target="_blank" rel="noopener">GitHub Releases</a>.</p>
-    <details open><summary>v1.4.2</summary><div class="notes">Fixed: allowedHosts is enforced as a caller whitelist at the request entry (matched by browser Origin host; null/unknown origins rejected). Empty list = only localhost may call.
-Fixed: --serve no longer crashes at startup due to a variable declaration order error.</div></details>
-    <details><summary>v1.4.1</summary><div class="notes">Fixed: File names with trailing dots/spaces or NTFS ADS suffix no longer bypass the executable-extension blacklist — such forms are rejected as invalid at the path resolver entry.</div></details>
-    <details><summary>v1.4.0</summary><div class="notes">Fixed: Wildcard root matching — roots: ["path\*"] now also matches the root directory itself.
-Improved: SERVICE_VER unified with exe file version for consistent version identification.</div></details>
-    <details><summary>v1.3.0</summary><div class="notes">New: /open-folder endpoint (open containing folder without selecting the file).
-Improved: /reveal command parameter handling (merged /select, and path into a single argument for UNC/Chinese path compatibility).</div></details>
-    <details><summary>v1.2.0</summary><div class="notes">New: Primary engine switched to explorer.exe — perfect support for Cyrillic, Tibetan, special symbols, and super-long paths.
-New: Global crash-proof mechanism (uncaughtException catch) to eliminate TypeError: Failed to fetch caused by underlying call failures.
-Improved: Async response concurrency lock; rundll32 fallback for high availability in extreme environments.</div></details>
-    <details><summary>v1.1.0</summary><div class="notes">New: Multi-source configuration with roots mechanism, automatic addressing across multiple servers.
-New: Dynamic hot-reloading of config.json — no restart needed.
-New: Independent /exists and /reveal endpoints.
-Improved: Removed default extension restrictions; executables blacklisted by default.</div></details>
-    <details><summary>v1.0.0</summary><div class="notes">Initial release: LAN file opener based on rundll32.</div></details>
+    <div id="changelog-list"><p style="color:var(--muted)">Loading…</p></div>
   </div>
 </section>
 
@@ -334,5 +321,66 @@ Improved: Removed default extension restrictions; executables blacklisted by def
   </div>
 </footer>
 
+<script>
+(function () {
+  function fmtSize(n) {
+    if (!n) return '—';
+    if (n >= 1073741824) return (n / 1073741824).toFixed(2) + ' GB';
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+    return Math.round(n / 1024) + ' KB';
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  // latest.json: version / download / checksum data
+  fetch('latest.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+    var d = (j.downloads || [])[0] || {};
+    var v = j.version || '';
+    if (v) {
+      document.getElementById('v-text').textContent = 'v' + v;
+      document.getElementById('v-table').textContent = 'v' + v;
+    }
+    if (d.size) document.getElementById('size-table').textContent = fmtSize(d.size);
+    if (d.sha256) {
+      var s = d.sha256;
+      document.getElementById('sha-line').innerHTML =
+        'SHA-256: <b>' + esc(s.slice(0, 16)) + '</b>' + esc(s.slice(16)) +
+        (j.pub_date ? ' &nbsp;·&nbsp; Released ' + esc(j.pub_date) : '');
+      document.getElementById('sha-table').textContent = s.slice(0, 16) + '…';
+    }
+    if (d.url) {
+      document.getElementById('dl-btn').href = d.url;
+      document.getElementById('dl-table-btn').href = d.url;
+    }
+    if (j.notes) {
+      var c = document.getElementById('changelog-list');
+      c.innerHTML = '<details open><summary>v' + esc(v) + ' <span class="date">' + esc(j.pub_date || '') + '</span></summary>' +
+        '<div class="notes">' + esc(j.notes) + '</div></details>';
+      loadHistory(v);
+    }
+  })['catch'](function () {
+    document.getElementById('sha-line').textContent = 'Manifest unavailable — please download from GitHub Releases.';
+    loadHistory('');
+  });
+
+  // changelog.json: release history
+  function loadHistory(skipVer) {
+    fetch('changelog.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (list) {
+      var c = document.getElementById('changelog-list');
+      var html = c.innerHTML === '' || c.textContent.indexOf('Loading') >= 0 ? '' : c.innerHTML;
+      (list || []).forEach(function (it) {
+        if (it.version === skipVer) return;
+        html += '<details><summary>v' + esc(it.version) +
+          ' <span class="date">' + esc(it.date || '') + '</span></summary>' +
+          '<div class="notes">' + esc(it.notes || '') + '</div></details>';
+      });
+      if (html) c.innerHTML = html;
+    })['catch'](function () {});
+  }
+})();
+</script>
 </body>
 </html>
