@@ -90,7 +90,7 @@
 
   <h1>htmlFileAgent 通用演示</h1>
   <p class="sub">
-    演示如何从浏览器调用本地 htmlFileAgent 打开任意类型的文件（不限扩展名）。<br>
+    演示如何从浏览器调用本地 htmlFileAgent 打开任意类型的文件（不限扩展名），以及把文件复制到剪贴板分享到聊天窗口。<br>
     文件类型由系统默认关联决定，可执行文件默认拒绝（可在 config.json 放开）。
   </p>
 
@@ -129,7 +129,8 @@
     <h2>② 按绝对路径打开（兼容旧接口）</h2>
     <p class="hint">
       直接给完整路径。htmlFileAgent 会遍历所有 source 的 roots 验证是否在允许范围内。<br>
-      UNC 路径 <code>\\Server\Share\a.docx</code> 或盘符 <code>D:\Docs\b.xlsx</code> 都可以。
+      UNC 路径 <code>\\Server\Share\a.docx</code> 或盘符 <code>D:\Docs\b.xlsx</code> 都可以。<br>
+      「分享」= 把文件复制到剪贴板，去微信/QQ/钉钉等聊天窗口 Ctrl+V 粘贴发送（<code>POST /api/share-copy</code>，仅本机可调用）。
     </p>
     <div class="row">
       <label>绝对路径</label>
@@ -140,6 +141,7 @@
       <button onclick="existsByAbs()">仅检查存在</button>
       <button onclick="revealByAbs()">在资源管理器中定位</button>
       <button onclick="openFolderByAbs()">打开所在路径</button>
+      <button onclick="shareByAbs()">分享（复制到剪贴板）</button>
     </div>
   </div>
 
@@ -341,6 +343,44 @@ function openFolderByAbs() {
     else     toast('打开失败：' + (j.error || 'unknown'), 'err', 6000);
   }).catch(function (e) {
     toast('无法连接 htmlFileAgent：' + e.message, 'err', 6000);
+  });
+}
+
+// 分享（1.5.0）：POST /api/share-copy —— 与 html-FileNest 同契约，复制文件到剪贴板后去聊天窗口 Ctrl+V 发送
+function postJSON(url, body, timeoutMs) {
+  var ctl = new AbortController();
+  var t = setTimeout(function () { ctl.abort(); }, timeoutMs || 5000);
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body || {}),
+    cache: 'no-store', mode: 'cors', signal: ctl.signal
+  })
+    .then(function (r) {
+      clearTimeout(t);
+      return r.text().then(function (txt) {
+        try { return JSON.parse(txt); }
+        catch (e) { throw new Error('响应不是 JSON: ' + txt.slice(0, 120)); }
+      });
+    })
+    .catch(function (e) { clearTimeout(t); throw e; });
+}
+
+function shareByAbs() {
+  var p = getAbsParams().path;
+  if (!p) { toast('请先填写绝对路径', 'warn', 3000); return; }
+  toast('正在复制到剪贴板…', '', 2000);
+  postJSON(AGENT + '/api/share-copy', { paths: [p] }, 15000).then(function (j) {
+    if (j.ok) {
+      toast('1个文件已就绪，在聊天窗口Ctrl+V粘贴即可完成分享', 'ok', 6000);
+      logLine('ok', 'POST /api/share-copy → ok');
+    } else {
+      toast('分享失败：' + (j.error || 'unknown'), 'err', 6000);
+      logLine('err', 'POST /api/share-copy 失败：' + (j.error || 'unknown'));
+    }
+  }).catch(function (e) {
+    toast('无法连接 htmlFileAgent：' + e.message, 'err', 6000);
+    logLine('err', 'POST /api/share-copy 异常：' + e.message);
   });
 }
 
