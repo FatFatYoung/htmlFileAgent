@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>htmlFileAgent 通用演示</title>
+<title>htmlFileAgent Demo</title>
 <style>
   :root {
     --bg: #f5f7fb; --card: #fff; --line: #e3e8ef;
@@ -88,25 +88,25 @@
 <body>
 <div class="wrap">
 
-  <h1>htmlFileAgent 通用演示</h1>
+  <h1>htmlFileAgent Demo</h1>
   <p class="sub">
-    演示如何从浏览器调用本地 htmlFileAgent 打开任意类型的文件（不限扩展名），以及把文件复制到剪贴板分享到聊天窗口。<br>
-    文件类型由系统默认关联决定，可执行文件默认拒绝（可在 config.json 放开）。
+    See how a web page calls the local htmlFileAgent to open files of any type (no extension limits), and copy files to the clipboard to share in chat windows.<br>
+    The file type is decided by the system's default association; executables are rejected by default (can be relaxed in config.json).
   </p>
 
   <div id="statusBar" class="status checking">
     <div class="dot"></div>
-    <span id="statusText">正在探测本地 htmlFileAgent…</span>
+    <span id="statusText">Probing local htmlFileAgent…</span>
     <span style="flex:1"></span>
-    <button onclick="probeAgent()">重新探测</button>
-    <button onclick="showInfo()">查看 /ping 详情</button>
+    <button onclick="probeAgent()">Re-probe</button>
+    <button onclick="showInfo()">View /ping details</button>
   </div>
 
   <div class="card" style="margin-top:16px;">
-    <h2>① 按 source + 相对路径打开（推荐）</h2>
+    <h2>(1) Open by source + relative path (recommended)</h2>
     <p class="hint">
-      htmlFileAgent 按 <code>config.json</code> 里 <code>sources.&lt;name&gt;.roots</code> 逐个尝试，找到存在的就打开。<br>
-      页面不需要知道文件在哪台服务器，也不关心文件扩展名。
+      htmlFileAgent tries each <code>sources.&lt;name&gt;.roots</code> entry in <code>config.json</code> and opens the first file that exists.<br>
+      The page needs to know neither which server hosts the file nor the file extension.
     </p>
     <div class="row">
       <label>Source</label>
@@ -114,48 +114,48 @@
       <datalist id="sourceList"></datalist>
     </div>
     <div class="row">
-      <label>相对路径</label>
-      <input type="text" id="srcPath" placeholder="子目录\任意文件名.任意扩展名">
+      <label>Relative path</label>
+      <input type="text" id="srcPath" placeholder="subdir\any-file-name.any-extension">
     </div>
     <div class="row">
-      <button class="primary" onclick="openBySource()">打开</button>
-      <button onclick="existsBySource()">仅检查存在</button>
-      <button onclick="revealBySource()">在资源管理器中定位</button>
-      <button onclick="openFolderBySource()">打开所在路径</button>
+      <button class="primary" onclick="openBySource()">Open</button>
+      <button onclick="existsBySource()">Check existence</button>
+      <button onclick="revealBySource()">Reveal in Explorer</button>
+      <button onclick="openFolderBySource()">Open containing folder</button>
     </div>
   </div>
 
   <div class="card">
-    <h2>② 按绝对路径打开（兼容旧接口）</h2>
+    <h2>(2) Open by absolute path (legacy-compatible API)</h2>
     <p class="hint">
-      直接给完整路径。htmlFileAgent 会遍历所有 source 的 roots 验证是否在允许范围内。<br>
-      UNC 路径 <code>\\Server\Share\a.docx</code> 或盘符 <code>D:\Docs\b.xlsx</code> 都可以。<br>
-      「分享」= 把文件复制到剪贴板，去微信/QQ/钉钉等聊天窗口 Ctrl+V 粘贴发送（<code>POST /api/share-copy</code>，仅本机可调用）。
+      Give the full path directly. htmlFileAgent walks every source's roots to verify it is within the allowed range.<br>
+      Both UNC paths <code>\\Server\Share\a.docx</code> and drive paths <code>D:\Docs\b.xlsx</code> work.<br>
+      "Share" copies the file to the clipboard — paste with Ctrl+V in a chat window (WeChat / QQ / DingTalk, etc.) to send it (<code>POST /api/share-copy</code>, local calls only).
     </p>
     <div class="row">
-      <label>绝对路径</label>
-      <input type="text" id="absPath" placeholder="UNC 路径或盘符路径">
+      <label>Absolute path</label>
+      <input type="text" id="absPath" placeholder="UNC path or drive path">
     </div>
     <div class="row">
-      <button class="primary" onclick="openByAbs()">打开</button>
-      <button onclick="existsByAbs()">仅检查存在</button>
-      <button onclick="revealByAbs()">在资源管理器中定位</button>
-      <button onclick="openFolderByAbs()">打开所在路径</button>
-      <button onclick="shareByAbs()">分享（复制到剪贴板）</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>③ 缓存管理（仅 http 来源）</h2>
-    <div class="row">
-      <button onclick="cleanupCache()">清理下载缓存</button>
+      <button class="primary" onclick="openByAbs()">Open</button>
+      <button onclick="existsByAbs()">Check existence</button>
+      <button onclick="revealByAbs()">Reveal in Explorer</button>
+      <button onclick="openFolderByAbs()">Open containing folder</button>
+      <button onclick="shareByAbs()">Share (copy to clipboard)</button>
     </div>
   </div>
 
   <div class="card">
-    <h2>④ 操作日志</h2>
+    <h2>(3) Cache management (HTTP sources only)</h2>
     <div class="row">
-      <button onclick="clearLog()">清空日志</button>
+      <button onclick="cleanupCache()">Clear download cache</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>(4) Activity log</h2>
+    <div class="row">
+      <button onclick="clearLog()">Clear log</button>
     </div>
     <div id="log" class="log"></div>
   </div>
@@ -180,7 +180,7 @@ function logLine(kind, text) {
   el.appendChild(line);
   el.scrollTop = el.scrollHeight;
 }
-function clearLog() { document.getElementById('log').innerHTML = ''; logLine('dim', '日志已清空'); }
+function clearLog() { document.getElementById('log').innerHTML = ''; logLine('dim', 'Log cleared'); }
 
 var toastTimer = null;
 function toast(msg, kind, ms) {
@@ -201,7 +201,7 @@ function fetchJSON(url, timeoutMs) {
       clearTimeout(t);
       return r.text().then(function (txt) {
         try { return JSON.parse(txt); }
-        catch (e) { throw new Error('响应不是 JSON: ' + txt.slice(0, 120)); }
+        catch (e) { throw new Error('Response is not JSON: ' + txt.slice(0, 120)); }
       });
     })
     .catch(function (e) { clearTimeout(t); throw e; });
@@ -211,16 +211,16 @@ function probeAgent() {
   var bar = document.getElementById('statusBar');
   var txt = document.getElementById('statusText');
   bar.className = 'status checking';
-  txt.textContent = '正在探测本地 htmlFileAgent…';
-  logLine('dim', '探测 endpoints: ' + ENDPOINTS.join(' , '));
+  txt.textContent = 'Probing local htmlFileAgent…';
+  logLine('dim', 'Probing endpoints: ' + ENDPOINTS.join(' , '));
 
   var i = 0;
   (function next() {
     if (i >= ENDPOINTS.length) {
       AGENT = null; AGENT_INFO = null;
       bar.className = 'status offline';
-      txt.textContent = '未检测到本地 htmlFileAgent';
-      logLine('err', '探测失败：所有 endpoint 均无响应');
+      txt.textContent = 'No local htmlFileAgent detected';
+      logLine('err', 'Probe failed: no endpoint responded');
       return;
     }
     var ep = ENDPOINTS[i++];
@@ -229,9 +229,9 @@ function probeAgent() {
         if (j && j.ok) {
           AGENT = ep; AGENT_INFO = j;
           bar.className = 'status online';
-          txt.textContent = '已连接 ' + ep + '（v' + (j.version || '?') +
-                             ' · 允许所有扩展名: ' + (j.allowAllExtensions ? '是' : '否') + '）';
-          logLine('ok', '探测成功: ' + ep);
+          txt.textContent = 'Connected ' + ep + ' (v' + (j.version || '?') +
+                             ' · allow all extensions: ' + (j.allowAllExtensions ? 'yes' : 'no') + ')';
+          logLine('ok', 'Probe OK: ' + ep);
           logLine('dim', 'sources = ' + JSON.stringify(j.sources || []));
           fillSourceList();
         } else {
@@ -239,7 +239,7 @@ function probeAgent() {
         }
       })
       .catch(function (e) {
-        logLine('dim', 'endpoint ' + ep + ' 失败：' + e.message);
+        logLine('dim', 'endpoint ' + ep + ' failed: ' + e.message);
         next();
       });
   })();
@@ -256,61 +256,61 @@ function fillSourceList() {
 }
 
 function showInfo() {
-  if (!AGENT_INFO) return toast('尚未探测到 htmlFileAgent', 'warn');
+  if (!AGENT_INFO) return toast('htmlFileAgent not probed yet', 'warn');
   alert('GET ' + AGENT + '/ping\n\n' + JSON.stringify(AGENT_INFO, null, 2));
 }
 
 function callAgent(op, params) {
-  if (!AGENT) return Promise.reject(new Error('htmlFileAgent 未连接'));
+  if (!AGENT) return Promise.reject(new Error('htmlFileAgent not connected'));
   var qs = Object.keys(params)
     .filter(function (k) { return params[k] != null && params[k] !== ''; })
     .map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); })
     .join('&');
   var url = AGENT + op + '?' + qs + '&_=' + Date.now();
-  logLine('in', op + ' 请求: ' + url);
+  logLine('in', op + ' request: ' + url);
   return fetchJSON(url, 15000).then(function (j) {
-    if (j.ok) logLine('ok', op + ' 成功: ' + JSON.stringify(j));
-    else      logLine('err', op + ' 失败: ' + (j.error || 'unknown'));
+    if (j.ok) logLine('ok', op + ' ok: ' + JSON.stringify(j));
+    else      logLine('err', op + ' failed: ' + (j.error || 'unknown'));
     return j;
   }).catch(function (e) {
-    logLine('err', op + ' 异常: ' + e.message);
+    logLine('err', op + ' error: ' + e.message);
     throw e;
   });
 }
 
 function doOpen(params, label) {
-  toast('正在打开' + (label ? ' ' + label : '') + '…', '', 2000);
+  toast('Opening' + (label ? ' ' + label : '') + '…', '', 2000);
   return callAgent('/open', params).then(function (j) {
-    if (j.ok) toast('已发送打开指令：' + (j.path || ''), 'ok', 4000);
-    else     toast('打开失败：' + (j.error || 'unknown'), 'err', 6000);
+    if (j.ok) toast('Open command sent: ' + (j.path || ''), 'ok', 4000);
+    else     toast('Open failed: ' + (j.error || 'unknown'), 'err', 6000);
   }).catch(function (e) {
-    toast('无法连接 htmlFileAgent：' + e.message, 'err', 6000);
+    toast('Cannot reach htmlFileAgent: ' + e.message, 'err', 6000);
   });
 }
 function doExists(params, label) {
   return callAgent('/exists', params).then(function (j) {
-    if (j.ok) toast('文件存在' + (label ? '：' + label : ''), 'ok');
-    else     toast('不存在：' + (j.error || 'unknown'), 'warn', 5000);
+    if (j.ok) toast('File exists' + (label ? ': ' + label : ''), 'ok');
+    else     toast('Does not exist: ' + (j.error || 'unknown'), 'warn', 5000);
   }).catch(function (e) {
-    toast('检查失败：' + e.message, 'err', 5000);
+    toast('Check failed: ' + e.message, 'err', 5000);
   });
 }
 function doReveal(params, label) {
   return callAgent('/reveal', params).then(function (j) {
-    if (j.ok) toast('已在资源管理器中定位' + (label ? '：' + label : ''), 'ok');
-    else     toast('定位失败：' + (j.error || 'unknown'), 'err', 5000);
+    if (j.ok) toast('Revealed in Explorer' + (label ? ': ' + label : ''), 'ok');
+    else     toast('Reveal failed: ' + (j.error || 'unknown'), 'err', 5000);
   }).catch(function (e) {
-    toast('无法连接 htmlFileAgent：' + e.message, 'err', 5000);
+    toast('Cannot reach htmlFileAgent: ' + e.message, 'err', 5000);
   });
 }
 function cleanupCache() {
-  if (!AGENT) return toast('htmlFileAgent 未连接', 'warn');
+  if (!AGENT) return toast('htmlFileAgent not connected', 'warn');
   fetchJSON(AGENT + '/cache/clear?_=' + Date.now(), 10000)
     .then(function (j) {
-      if (j.ok) { toast('缓存已清理', 'ok'); logLine('ok', '/cache/clear 成功'); }
-      else toast('缓存清理失败：' + (j.error || ''), 'err');
+      if (j.ok) { toast('Cache cleared', 'ok'); logLine('ok', '/cache/clear ok'); }
+      else toast('Cache clear failed: ' + (j.error || ''), 'err');
     })
-    .catch(function (e) { toast('缓存清理异常：' + e.message, 'err'); });
+    .catch(function (e) { toast('Cache clear error: ' + e.message, 'err'); });
 }
 
 function getSrcParams() {
@@ -323,12 +323,12 @@ function openBySource()   { doOpen(getSrcParams(),   'source=' + getSrcParams().
 function existsBySource() { doExists(getSrcParams(), 'source=' + getSrcParams().source); }
 function revealBySource() { doReveal(getSrcParams(), 'source=' + getSrcParams().source); }
 function openFolderBySource() {
-  toast('正在打开所在路径…', '', 2000);
+  toast('Opening containing folder…', '', 2000);
   return callAgent('/open-folder', getSrcParams()).then(function (j) {
-    if (j.ok) toast('已打开所在路径：' + (j.folder || ''), 'ok', 4000);
-    else     toast('打开失败：' + (j.error || 'unknown'), 'err', 6000);
+    if (j.ok) toast('Folder opened: ' + (j.folder || ''), 'ok', 4000);
+    else     toast('Open failed: ' + (j.error || 'unknown'), 'err', 6000);
   }).catch(function (e) {
-    toast('无法连接 htmlFileAgent：' + e.message, 'err', 6000);
+    toast('Cannot reach htmlFileAgent: ' + e.message, 'err', 6000);
   });
 }
 
@@ -337,16 +337,16 @@ function openByAbs()   { doOpen(getAbsParams()); }
 function existsByAbs() { doExists(getAbsParams()); }
 function revealByAbs() { doReveal(getAbsParams()); }
 function openFolderByAbs() {
-  toast('正在打开所在路径…', '', 2000);
+  toast('Opening containing folder…', '', 2000);
   return callAgent('/open-folder', getAbsParams()).then(function (j) {
-    if (j.ok) toast('已打开所在路径：' + (j.folder || ''), 'ok', 4000);
-    else     toast('打开失败：' + (j.error || 'unknown'), 'err', 6000);
+    if (j.ok) toast('Folder opened: ' + (j.folder || ''), 'ok', 4000);
+    else     toast('Open failed: ' + (j.error || 'unknown'), 'err', 6000);
   }).catch(function (e) {
-    toast('无法连接 htmlFileAgent：' + e.message, 'err', 6000);
+    toast('Cannot reach htmlFileAgent: ' + e.message, 'err', 6000);
   });
 }
 
-// 分享（1.5.0）：POST /api/share-copy —— 与 html-FileNest 同契约，复制文件到剪贴板后去聊天窗口 Ctrl+V 发送
+// Share (1.5.0): POST /api/share-copy — same contract as html-FileNest; copy to clipboard, then Ctrl+V in a chat window to send
 function postJSON(url, body, timeoutMs) {
   var ctl = new AbortController();
   var t = setTimeout(function () { ctl.abort(); }, timeoutMs || 5000);
@@ -360,7 +360,7 @@ function postJSON(url, body, timeoutMs) {
       clearTimeout(t);
       return r.text().then(function (txt) {
         try { return JSON.parse(txt); }
-        catch (e) { throw new Error('响应不是 JSON: ' + txt.slice(0, 120)); }
+        catch (e) { throw new Error('Response is not JSON: ' + txt.slice(0, 120)); }
       });
     })
     .catch(function (e) { clearTimeout(t); throw e; });
@@ -368,24 +368,24 @@ function postJSON(url, body, timeoutMs) {
 
 function shareByAbs() {
   var p = getAbsParams().path;
-  if (!p) { toast('请先填写绝对路径', 'warn', 3000); return; }
-  toast('正在复制到剪贴板…', '', 2000);
+  if (!p) { toast('Enter an absolute path first', 'warn', 3000); return; }
+  toast('Copying to clipboard…', '', 2000);
   postJSON(AGENT + '/api/share-copy', { paths: [p] }, 15000).then(function (j) {
     if (j.ok) {
-      toast('1个文件已就绪，在聊天窗口Ctrl+V粘贴即可完成分享', 'ok', 6000);
+      toast('Ready: 1 file(s) — press Ctrl+V in the chat window to share', 'ok', 6000);
       logLine('ok', 'POST /api/share-copy → ok');
     } else {
-      toast('分享失败：' + (j.error || 'unknown'), 'err', 6000);
-      logLine('err', 'POST /api/share-copy 失败：' + (j.error || 'unknown'));
+      toast('Share failed: ' + (j.error || 'unknown'), 'err', 6000);
+      logLine('err', 'POST /api/share-copy failed: ' + (j.error || 'unknown'));
     }
   }).catch(function (e) {
-    toast('无法连接 htmlFileAgent：' + e.message, 'err', 6000);
-    logLine('err', 'POST /api/share-copy 异常：' + e.message);
+    toast('Cannot reach htmlFileAgent: ' + e.message, 'err', 6000);
+    logLine('err', 'POST /api/share-copy error: ' + e.message);
   });
 }
 
 probeAgent();
-logLine('dim', '页面已加载 · 协议=' + location.protocol + ' · 主机=' + location.host);
+logLine('dim', 'Page loaded · protocol=' + location.protocol + ' · host=' + location.host);
 </script>
 </body>
 </html>
