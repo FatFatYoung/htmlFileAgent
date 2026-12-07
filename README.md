@@ -69,7 +69,7 @@ Probe service status.
 {
   "ok": true,
   "service": "html-file-agent",
-  "version": "1.3.0.0",
+  "version": "1.5.0.0",
   "ports": { "http": 19000, "https": 19443 },
   "sources": ["default"],
   "mode": "whitelist",
@@ -108,6 +108,20 @@ Open the containing directory in Windows Explorer (without selecting the file).
 ### `GET /cache/clear`
 
 Clear downloaded cache files from HTTP-type sources.
+
+### `POST /api/share-copy`
+
+Share endpoint (same contract as html-FileNest). Copies the given files to the Windows clipboard as a file drop list — the user then presses `Ctrl+V` in a chat window (WeChat / QQ / DingTalk, etc.) to send them. Local callers only (other callers get `403`); folders, archive virtual paths, unsafe path characters and blocked extensions are rejected; 1–50 files per request.
+
+Request:
+```json
+{ "paths": ["D:\\Photos\\match-a.png", "D:\\Photos\\match-b.png"] }
+```
+
+Successful response:
+```json
+{ "ok": true }
+```
 
 ## Configuration
 
@@ -235,7 +249,10 @@ htmlFileAgent/
 
 ## Changelog
 
-**v1.4.2 (Latest)**
+**v1.5.0 (Latest)**
+- New: `POST /api/share-copy` share endpoint (same contract as html-FileNest) — copies files to the clipboard so the user can press `Ctrl+V` in any chat window to share; local callers only.
+
+**v1.4.2**
 - Fixed: `allowedHosts` is now enforced as a caller whitelist at the request entry (matched by browser Origin host; `null`/unknown origins rejected). Empty list = only localhost may call. HTTP source download host restriction is unchanged.
 - Fixed: `--serve` no longer crashes at startup due to a variable declaration order error.
 

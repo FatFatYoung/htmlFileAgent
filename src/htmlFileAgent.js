@@ -5,6 +5,7 @@
 const fs     = require('fs');
 const path   = require('path');
 const net    = require('net');
+const os     = require('os');
 const http   = require('http');
 const https  = require('https');
 const urlLib = require('url');
@@ -29,7 +30,7 @@ const CER_PATH    = path.join(INSTALL_DIR, 'agent.cer');
 const VBS_PATH    = path.join(INSTALL_DIR, 'start.vbs');
 const TASK_NAME   = 'htmlFileAgent';
 const PFX_PASS    = 'htmlfileagent';
-const SERVICE_VER = '1.4.2.0'; // ★ 版本号与文件版本一致
+const SERVICE_VER = '1.5.0.0'; // ★ 版本号与文件版本一致
 
 // ============ 默认配置 ============
 const DEFAULT_CONFIG = {
@@ -260,6 +261,12 @@ function handleRequest(req, res) {
     return;
   }
 
+  if (p === '/api/share-copy') {
+    return shareCopyOp(req, res, cfg).catch(err => {
+      sendJson(res, 500, { ok: false, error: String(err && err.message || err) });
+    });
+  }
+
   sendJson(res, 404, { ok: false, error: 'not found' });
 }
 
@@ -365,6 +372,103 @@ function checkExtension(filePath, cfg) {
   }
 
   return { ok: true };
+}
+
+// ============ 分享（1.5.0，与 html-FileNest /api/share-copy 同接口同契约，单机专属） ============
+// 语义：POST /api/share-copy {paths:[绝对路径]} = 复制文件到剪贴板（文件投放列表），
+// 调用方提示用户去社交应用（微信/QQ/钉钉等）Ctrl+V 粘贴发送；仅本机客户端可用（isLocalRequest 门禁）。
+// 安全与 html-FileNest 一致：黑名单/白名单/越界/危险字符/压缩包虚拟路径全拒；目录拒（文件夹不参与分享）；单次 1–50 个。
+function hasUnsafeName(p) {
+  return /["<>|*?\u0000-\u001f]/.test(String(p || ''));
+}
+
+function isLocalRequest(req) {
+  let a = String((req.socket && req.socket.remoteAddress) || '').toLowerCase();
+  if (a.startsWith('::ffff:')) a = a.slice(7);
+  if (a === '127.0.0.1' || a === '::1' || a === 'localhost') return true;
+  try {
+    const ifs = os.networkInterfaces();
+    for (const name of Object.keys(ifs)) {
+      for (const it of ifs[name] || []) {
+        if (String(it.address).toLowerCase() === a) return true;
+      }
+    }
+  } catch (e) {}
+  return false;
+}
+
+function readBody(req, limit = 10 * 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on('data', c => {
+      size += c.length;
+      if (size > limit) { reject(new Error('body too large')); req.destroy(); return; }
+      chunks.push(c);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('error', reject);
+  });
+}
+
+function sharePsQuote(s) { return String(s).replace(/'/g, "''"); }
+
+// PowerShell 执行（EncodedCommand 免引号注入 + -STA 剪贴板要求 + 15s 强杀，与 html-FileNest 同纪律；
+// 子进程走 child_process.spawn，Node/Bun 双运行时兼容）
+function sharePsRun(script, timeoutMs) {
+  return new Promise((resolve) => {
+    let out = '', settled = false;
+    const fin = (code, o) => { if (!settled) { settled = true; resolve({ code, out: String(o || '').trim() }); } };
+    let proc;
+    try {
+      proc = spawn('powershell', ['-NoProfile', '-NonInteractive', '-STA', '-EncodedCommand',
+        Buffer.from(script, 'utf16le').toString('base64')],
+        { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+    } catch (e) { return fin(-1, 'ERR:' + String(e && e.message || e)); }
+    const killTimer = setTimeout(() => { try { proc.kill(); } catch (e) {} }, timeoutMs || 15000);
+    proc.stdout.on('data', d => { out += d; });
+    proc.on('error', e => { clearTimeout(killTimer); fin(-1, 'ERR:' + String(e && e.message || e)); });
+    proc.on('close', code => { clearTimeout(killTimer); fin(code, out); });
+  });
+}
+
+function shareClipboardPs(files) {
+  const list = files.map(f => '  [void]$l.Add(\'' + sharePsQuote(f) + '\')').join('\n');
+  return [
+    '$ErrorActionPreference = "Stop"',
+    'Add-Type -AssemblyName System.Windows.Forms',
+    '$l = New-Object System.Collections.Specialized.StringCollection',
+    list,
+    '[System.Windows.Forms.Clipboard]::SetFileDropList($l)',
+    '[Console]::Out.Write("OK")'
+  ].join('\n');
+}
+
+async function shareCopyOp(req, res, cfg) {
+  if (!isLocalRequest(req)) return sendJson(res, 403, { ok: false, error: 'local only' });
+  let data = {};
+  try { data = JSON.parse((await readBody(req)) || '{}') || {}; } catch (e) { data = {}; }
+  const raw = Array.isArray(data.paths) ? data.paths : [];
+  if (!raw.length || raw.length > 50) return sendJson(res, 400, { ok: false, error: 'bad paths' });
+  // 路径安全：扩展名策略/危险字符/越界全拒（同 html-FileNest shareCopyOp 顺序）；目录拒（文件夹不参与分享）
+  const files = [];
+  for (const p0 of raw) {
+    const p = String(p0 || '');
+    if (!p || p.indexOf('::') >= 0) return sendJson(res, 400, { ok: false, error: 'archive entries not shareable' });
+    const extCheck = checkExtension(p, cfg);
+    if (!extCheck.ok) return sendJson(res, 403, { ok: false, error: extCheck.reason });
+    if (hasUnsafeName(p)) return sendJson(res, 400, { ok: false, error: 'invalid characters in path' });
+    let target;
+    try { target = await resolveTarget({ path: p }, cfg); }
+    catch (e) { return sendJson(res, 403, { ok: false, error: e.message }); }
+    if (!target || target.type !== 'local') return sendJson(res, 403, { ok: false, error: 'path not allowed' });
+    const st = fs.statSync(target.localPath);
+    if (!st.isFile()) return sendJson(res, 400, { ok: false, error: 'only files can be shared' });
+    files.push(target.localPath);
+  }
+  const r = await sharePsRun(shareClipboardPs(files), 15000);
+  if (r.out === 'OK') return sendJson(res, 200, { ok: true });
+  return sendJson(res, 500, { ok: false, error: 'clipboard failed: ' + r.out.slice(0, 200) });
 }
 
 // ============ Resolver ============
