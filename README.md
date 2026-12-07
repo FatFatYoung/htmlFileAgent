@@ -57,7 +57,7 @@ Open `http://127.0.0.1:19000/ping` in a browser. A JSON response containing `"ok
 
 ### 4. Try It
 
-Open `demo/htmlFileAgent-demo.html` to experience the full probe, absolute path open, and relative path open features.
+Open `demo/htmlFileAgent-demo.html` to experience the full probe, absolute path open, relative path open, and share (copy to clipboard) features.
 
 ## API
 
@@ -199,6 +199,20 @@ if (result.ok) {
   console.log('File sent to system handler:', result.path);
 } else {
   console.error('Failed to open:', result.error);
+}
+
+// Share: copy files to the clipboard — the user presses Ctrl+V in a chat window to send
+const share = await fetch('http://127.0.0.1:19000/api/share-copy', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ paths: ['D:\\Photos\\match-a.png'] })
+}).then(r => r.json());
+
+if (share.ok) {
+  // Show your own hint, e.g. "1 file(s) ready — press Ctrl+V in the chat window to share"
+  console.log('Files copied to clipboard');
+} else {
+  console.error('Share failed:', share.error);
 }
 ```
 

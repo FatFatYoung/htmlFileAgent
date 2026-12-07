@@ -190,7 +190,7 @@
       <div class="card"><div class="ic">🌐</div><h3>HTTP + HTTPS</h3><p>Local service with built-in CORS support — callable directly from any browser page, intranet or offline.</p></div>
       <div class="card"><div class="ic">⚡</div><h3>One-Click Deploy</h3><p>Double-click the EXE to auto-deploy: config, self-signed HTTPS certificate, and auto-start on boot.</p></div>
       <div class="card"><div class="ic">🗑️</div><h3>One-Click Uninstall</h3><p>Run with <code>--uninstall</code> to completely remove the service, scheduled task, and certificates.</p></div>
-      <div class="card"><div class="ic">🔌</div><h3>One-Line Integration</h3><p><code>/open</code>, <code>/exists</code>, <code>/reveal</code>, <code>/open-folder</code> — a single <code>fetch</code> call from any web page. Works with intranet systems and offline document management.</p></div>
+      <div class="card"><div class="ic">🔌</div><h3>One-Line Integration</h3><p><code>/open</code>, <code>/exists</code>, <code>/reveal</code>, <code>/open-folder</code>, <code>/api/share-copy</code> — a single <code>fetch</code> call from any web page. Works with intranet systems and offline document management.</p></div>
     </div>
   </div>
 </section>
@@ -287,6 +287,7 @@ if (result.ok) {
       <tr><td><code>GET /reveal?source=…&amp;path=…</code></td><td>Open the containing folder and select the file</td></tr>
       <tr><td><code>GET /open-folder?source=…&amp;path=…</code></td><td>Open the containing folder</td></tr>
       <tr><td><code>GET /cache/clear</code></td><td>Clear downloaded cache files (HTTP-type sources)</td></tr>
+      <tr><td><code>POST /api/share-copy</code></td><td>Share files — copy to the clipboard, paste with <code>Ctrl+V</code> in any chat window to send (local callers only)</td></tr>
     </table>
   </div>
 </section>
