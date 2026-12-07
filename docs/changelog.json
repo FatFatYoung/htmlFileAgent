@@ -1,5 +1,10 @@
 [
   {
+    "version": "1.5.0",
+    "date": "2026-12-07",
+    "notes": "## Changes\n- New: `POST /api/share-copy` share endpoint (same contract as html-FileNest) — copies the selected files to the clipboard; press `Ctrl+V` in any chat window to send them. Local callers only.\n- Changed: demo page (`demo/htmlFileAgent-demo.html`) is now fully in English and includes a Share button."
+  },
+  {
     "version": "1.4.2",
     "date": "2026-11-24",
     "notes": "## Changes\n- Fixed: `allowedHosts` is now enforced as a caller whitelist at the request entry (matched by browser Origin host; `null`/unknown origins rejected). Empty list = only localhost may call. HTTP source download host restriction is unchanged.\n- Fixed: `--serve` no longer crashes at startup due to a variable declaration order error.\n\n**Full Changelog**: https://github.com/FatFatYoung/htmlFileAgent/compare/v1.4.1...v1.4.2"
