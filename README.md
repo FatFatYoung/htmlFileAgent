@@ -2,6 +2,8 @@
 
 > Open local files from the browser — zero dependencies, single file, no installation (double-click to deploy).
 
+> 🌐 **Website**: [fatfatyoung.github.io/htmlFileAgent](https://fatfatyoung.github.io/htmlFileAgent/) — downloads, changelog, and the version manifest ([latest.json](https://fatfatyoung.github.io/htmlFileAgent/latest.json)).
+
 ## Introduction
 
 htmlFileAgent is a lightweight local file opener that allows web pages (HTML/JS running in a browser) to call local programs to open files of any type. It is designed for enterprise intranet systems, offline document management systems, and other scenarios where you need to open local files from the browser.
