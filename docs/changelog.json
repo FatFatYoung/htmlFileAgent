@@ -7,7 +7,7 @@
   {
     "version": "1.5.0",
     "date": "2026-12-07",
-    "notes": "## Changes\n- New: `POST /api/share-copy` share endpoint (local file clipboard share) — copies the selected files to the clipboard; press `Ctrl+V` in any chat window to send them. Local callers only.\n- Changed: demo page (`demo/htmlFileAgent-demo.html`) is now fully in English and includes a Share button."
+    "notes": "## Changes\n- New: `POST /api/share-copy` share endpoint (same contract as html-FileNest) — copies the selected files to the clipboard; press `Ctrl+V` in any chat window to send them. Local callers only.\n- Changed: demo page (`demo/htmlFileAgent-demo.html`) is now fully in English and includes a Share button."
   },
   {
     "version": "1.4.2",
