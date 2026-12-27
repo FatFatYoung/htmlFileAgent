@@ -224,7 +224,7 @@ function probeAgent() {
       return;
     }
     var ep = ENDPOINTS[i++];
-    fetchJSON(ep + '/ping?_=' + Date.now(), 1500)
+    fetchJSON(ep + '/ping?_=' + Date.now(), 4000)
       .then(function (j) {
         if (j && j.ok) {
           AGENT = ep; AGENT_INFO = j;
@@ -346,7 +346,7 @@ function openFolderByAbs() {
   });
 }
 
-// Share (1.5.0): POST /api/share-copy — same contract as html-FileNest; copy to clipboard, then Ctrl+V in a chat window to send
+// Share (1.5.0): POST /api/share-copy — local file clipboard share; copy to clipboard, then Ctrl+V in a chat window to send
 function postJSON(url, body, timeoutMs) {
   var ctl = new AbortController();
   var t = setTimeout(function () { ctl.abort(); }, timeoutMs || 5000);

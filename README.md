@@ -111,9 +111,13 @@ Open the containing directory in Windows Explorer (without selecting the file).
 
 Clear downloaded cache files from HTTP-type sources.
 
+### `POST /api/service-restart`
+
+Restart the running local service (local callers only; returns `403` for non-local requests).
+
 ### `POST /api/share-copy`
 
-Share endpoint (same contract as html-FileNest). Copies the given files to the Windows clipboard as a file drop list — the user then presses `Ctrl+V` in a chat window (WeChat / QQ / DingTalk, etc.) to send them. Local callers only (other callers get `403`); folders, archive virtual paths, unsafe path characters and blocked extensions are rejected; 1–50 files per request.
+Share endpoint (local file clipboard share). Copies the given files to the Windows clipboard as a file drop list — the user then presses `Ctrl+V` in a chat window (WeChat / QQ / DingTalk, etc.) to send them. Local callers only (other callers get `403`); folders, archive virtual paths, unsafe path characters and blocked extensions are rejected; 1–50 files per request.
 
 Request:
 ```json
@@ -149,6 +153,7 @@ Edit `C:\htmlFileAgent\config.json`:
   "cacheDir": "C:\\htmlFileAgent\\cache",
   "cacheMaxAgeHours": 24,
   "downloadTimeoutMs": 120000,
+  "deniedPaths": [],
   "allowedHosts": []
 }
 ```
@@ -157,7 +162,7 @@ Edit `C:\htmlFileAgent\config.json`:
 
 | Field | Description |
 |-------|-------------|
-| `ports` | HTTP/HTTPS listening ports |
+| `ports` | HTTP/HTTPS listening ports (set `https` to `0` to disable HTTPS and skip certificate generation) |
 | `mode` | Security mode: `whitelist` (recommended) or `blacklist` |
 | `sources` | File source configuration, supports multiple sources |
 | `sources.*.type` | `local` (local/LAN files) or `http` (WebDAV/remote download) |
@@ -165,7 +170,8 @@ Edit `C:\htmlFileAgent\config.json`:
 | `sources.*.tryAll` | When true, tries each root in order and opens the first existing file |
 | `allowedExtensions` | Whitelist of allowed extensions, empty array = no restriction |
 | `blockExecutables` | Whether to reject executable files (default true, prevents remote code execution) |
-| `allowedHosts` | Caller whitelist (browser Origin host; other callers get 403). Empty = only localhost may call. Also restricts HTTP source download hosts (prevents SSRF) |
+| `deniedPaths` | Path blacklist: listed files/folders cannot be opened, checked, revealed, or shared (the app's own install directory is always denied) |
+| `allowedHosts` | Caller whitelist (browser Origin host or full Origin; other callers get 403). Empty = only localhost may call. Also restricts HTTP source download hosts (including redirects) to prevent SSRF |
 
 ### Environment Variables
 
@@ -218,9 +224,15 @@ if (share.ok) {
 }
 ```
 
-## Uninstall
+## Service Control & Uninstall
 
-Run in a command prompt with administrator privileges:
+Restart or stop the deployed service from an elevated command prompt (or use `POST /api/service-restart` locally):
+```bash
+htmlFileAgent.exe --restart
+htmlFileAgent.exe --stop
+```
+
+Run in a command prompt with administrator privileges to uninstall:
 ```bash
 htmlFileAgent.exe --uninstall
 ```
@@ -266,7 +278,7 @@ htmlFileAgent/
 ## Changelog
 
 **v1.5.0 (Latest)**
-- New: `POST /api/share-copy` share endpoint (same contract as html-FileNest) — copies files to the clipboard so the user can press `Ctrl+V` in any chat window to share; local callers only.
+- New: `POST /api/share-copy` share endpoint (local file clipboard share) — copies files to the clipboard so the user can press `Ctrl+V` in any chat window to share; local callers only.
 
 **v1.4.2**
 - Fixed: `allowedHosts` is now enforced as a caller whitelist at the request entry (matched by browser Origin host; `null`/unknown origins rejected). Empty list = only localhost may call. HTTP source download host restriction is unchanged.
