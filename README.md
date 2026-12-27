@@ -71,7 +71,8 @@ Probe service status.
 {
   "ok": true,
   "service": "html-file-agent",
-  "version": "1.5.0.0",
+  "version": "1.5.1.0",
+  "isLocal": true,
   "ports": { "http": 19000, "https": 19443 },
   "sources": ["default"],
   "mode": "whitelist",
@@ -277,7 +278,13 @@ htmlFileAgent/
 
 ## Changelog
 
-**v1.5.0 (Latest)**
+**v1.5.1.0 (Latest)**
+- Fixed: EPERM-safe atomic upgrade replacement on Windows when updating a running service, reliable Administrator privilege detection, automatic local staging from UNC/mapped network shares, and `config.json` backup + merge upgrade.
+- Security: rejected Windows device namespace paths (`\\.\` / `\\?\`) and DOS reserved device names (`CON`, `NUL`, `COM1`-`COM9`, etc.), normalized trailing dots/spaces before extension checks, added `deniedPaths` path blacklist (always protecting the install directory), and enforced host allowlist + redirect cap on HTTP source downloads.
+- Improved: `allowedHosts` now matches both bare hostnames and full Origins with ports, added `Vary: Origin` and `Access-Control-Max-Age: 600` preflight caching, blocked reverse-proxied requests in `isLocalRequest()`, and disabled PowerShell console window flashing (`CREATE_NO_WINDOW`).
+- New: embedded native Windows UI helper (hash-named in `%TEMP%`) for instant prompts, Chinese-default language selection, and certificate management; added `--stop`, `--restart`, local-only `POST /api/service-restart`, and `isLocal` field on `/ping`; full support for `ports.https: 0` and cleaner uninstall.
+
+**v1.5.0**
 - New: `POST /api/share-copy` share endpoint (local file clipboard share) — copies files to the clipboard so the user can press `Ctrl+V` in any chat window to share; local callers only.
 
 **v1.4.2**
