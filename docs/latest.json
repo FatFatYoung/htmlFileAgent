@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "name": "htmlFileAgent",
-  "version": "1.5.0",
-  "pub_date": "2026-12-07",
-  "notes": "## Changes\n- New: `POST /api/share-copy` share endpoint (same contract as html-FileNest) — copies the selected files to the clipboard; press `Ctrl+V` in any chat window to send them. Local callers only.\n- Changed: demo page (`demo/htmlFileAgent-demo.html`) is now fully in English and includes a Share button.",
+  "version": "1.5.1.0",
+  "pub_date": "2026-12-27",
+  "notes": "## Changes\n- **Safer Windows upgrade & install**: reliable Administrator privilege check, EPERM-safe atomic file replacement when upgrading a running service, automatic local staging when launched from UNC/mapped network shares, and backup + merge upgrade for `config.json`\n- **Hardened security gates**: blocked Windows device namespace paths (`\\\\.\\` / `\\\\?\\`) and DOS reserved device names (`CON`, `NUL`, `COM1`-`COM9`, etc.), normalized trailing dot/space before extension checks, added `deniedPaths` path blacklist (always protecting the install directory), and enforced host allowlist + redirect cap on HTTP source downloads\n- **Improved CORS, PNA & local security**: `allowedHosts` now supports both bare hostnames and full Origins with ports, added `Vary: Origin` and `Access-Control-Max-Age: 600` preflight caching, blocked reverse-proxied requests in `isLocalRequest()`, and disabled PowerShell console window flashing (`CREATE_NO_WINDOW`)\n- **Native Windows UI helper & HTTPS control**: embedded lightweight native UI helper (hash-named in `%TEMP%`) for instant message prompts, language selection (defaulting to Chinese on Chinese systems), and certificate management; full support for `ports.https: 0` (skipping certificate generation and HTTPS listener) and cleaner uninstall\n- **Service control & robustness**: added `--stop`, `--restart`, and local-only `POST /api/service-restart`, explicit clean exit on one-shot CLI commands, `isLocal` field on `/ping`, resilient `/reveal` and `/api/share-copy`, stale `.part.*` cache cleanup, and increased demo page probe timeout to `4000ms`\n\n## Assets\n| File | Size | SHA256 |\n|---|---|---|\n| `htmlFileAgent.exe` | 115,343,360 B | `3b81f6785852ec1d6ea96bb2848804524494e0c8de4414941304f68b61544826` |",
   "downloads": [
     {
       "os": "windows",
       "arch": "x64",
-      "url": "https://github.com/FatFatYoung/htmlFileAgent/releases/download/v1.5.0/htmlFileAgent.exe",
-      "sha256": "f4353d60b2de83dd2c96de6f5943a7745edaf6c94f7575a289500cc9cbac3bec",
-      "size": 115300864
+      "url": "https://github.com/FatFatYoung/htmlFileAgent/releases/download/v1.5.1.0/htmlFileAgent.exe",
+      "sha256": "3b81f6785852ec1d6ea96bb2848804524494e0c8de4414941304f68b61544826",
+      "size": 115343360
     }
   ]
 }

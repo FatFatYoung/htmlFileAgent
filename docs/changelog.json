@@ -1,5 +1,10 @@
 [
   {
+    "version": "1.5.1.0",
+    "date": "2026-12-27",
+    "notes": "## Changes\n- **Safer Windows upgrade & install**: reliable Administrator privilege check, EPERM-safe atomic file replacement when upgrading a running service, automatic local staging when launched from UNC/mapped network shares, and backup + merge upgrade for `config.json`\n- **Hardened security gates**: blocked Windows device namespace paths (`\\\\.\\` / `\\\\?\\`) and DOS reserved device names (`CON`, `NUL`, `COM1`-`COM9`, etc.), normalized trailing dot/space before extension checks, added `deniedPaths` path blacklist (always protecting the install directory), and enforced host allowlist + redirect cap on HTTP source downloads\n- **Improved CORS, PNA & local security**: `allowedHosts` now supports both bare hostnames and full Origins with ports, added `Vary: Origin` and `Access-Control-Max-Age: 600` preflight caching, blocked reverse-proxied requests in `isLocalRequest()`, and disabled PowerShell console window flashing (`CREATE_NO_WINDOW`)\n- **Native Windows UI helper & HTTPS control**: embedded lightweight native UI helper (hash-named in `%TEMP%`) for instant message prompts, language selection (defaulting to Chinese on Chinese systems), and certificate management; full support for `po"
+  },
+  {
     "version": "1.5.0",
     "date": "2026-12-07",
     "notes": "## Changes\n- New: `POST /api/share-copy` share endpoint (same contract as html-FileNest) — copies the selected files to the clipboard; press `Ctrl+V` in any chat window to send them. Local callers only.\n- Changed: demo page (`demo/htmlFileAgent-demo.html`) is now fully in English and includes a Share button."
