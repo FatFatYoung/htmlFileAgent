@@ -89,7 +89,7 @@ def main():
     history = [{
         'version': r['tag_name'].lstrip('vV'),
         'date': (r.get('published_at') or '')[:10],
-        'notes': (r.get('body') or '').strip()[:1200]
+        'notes': (r.get('body') or '').strip()[:4000]
     } for r in items]
     with open(os.path.join(DOCS, 'changelog.json'), 'w', encoding='utf-8') as f:
         json.dump(history, f, ensure_ascii=False, indent=2)
