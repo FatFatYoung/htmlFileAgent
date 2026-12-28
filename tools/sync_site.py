@@ -5,7 +5,7 @@
 #     docs/changelog.json 更新日志数据（官网渲染用）
 #   校验值优先取 GitHub API 的 asset.digest，.sha256 附件 > 正文哈希行仅作兜底。
 #   --push 时 git add/commit/push 一条龙（默认只写文件不推；CI 由 workflow 提交）。
-import json, os, re, sys, urllib.request
+import json, os, re, sys, time, urllib.request
 
 REPO = 'FatFatYoung/htmlFileAgent'
 API = 'https://api.github.com/repos/' + REPO
@@ -14,21 +14,34 @@ REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(REPO_DIR, 'docs')
 
 H = {'User-Agent': 'sync-site', 'Accept': 'application/vnd.github+json'}
+if os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_TOKEN'):
+    H['Authorization'] = 'Bearer ' + (os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_TOKEN'))
 
 
-def get(url):
-    return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=H), timeout=30))
+def get(url, retries=3):
+    last_err = None
+    for attempt in range(retries):
+        try:
+            return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=H), timeout=30))
+        except Exception as e:
+            last_err = e
+            if attempt + 1 < retries:
+                time.sleep(2 * (attempt + 1))
+    raise last_err
 
 
 def asset_sha(asset):
     """取 .sha256 附件内容（64 位 hex），失败返回 ''"""
-    try:
-        raw = urllib.request.urlopen(
-            urllib.request.Request(asset['browser_download_url'], headers=H), timeout=30).read().decode('utf-8', 'replace')
-        m = re.search(r'[a-fA-F0-9]{64}', raw)
-        return m.group(0).lower() if m else ''
-    except Exception:
-        return ''
+    for attempt in range(2):
+        try:
+            raw = urllib.request.urlopen(
+                urllib.request.Request(asset['browser_download_url'], headers=H), timeout=30).read().decode('utf-8', 'replace')
+            m = re.search(r'[a-fA-F0-9]{64}', raw)
+            return m.group(0).lower() if m else ''
+        except Exception:
+            if attempt == 0:
+                time.sleep(2)
+    return ''
 
 
 def main():
@@ -36,6 +49,8 @@ def main():
 
     items = [r for r in releases if not r.get('draft') and not r.get('prerelease')]
     if not items:
+        if '--skip-if-no-asset' in sys.argv:
+            print('SKIP no stable release'); sys.exit(0)
         print('ERR no stable release'); sys.exit(1)
     latest = items[0]
     ver = latest['tag_name'].lstrip('vV')
@@ -52,6 +67,8 @@ def main():
                 exe = a
                 break
     if not exe:
+        if '--skip-if-no-asset' in sys.argv:
+            print('SKIP no exe asset in ' + latest['tag_name'] + ' yet'); sys.exit(0)
         print('ERR no exe asset in ' + latest['tag_name']); sys.exit(1)
 
     sha = ''
